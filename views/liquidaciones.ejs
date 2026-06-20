@@ -1,0 +1,167 @@
+<%- include('partials/header') %>
+
+<div class="space-y-8">
+    <!-- Cabecera -->
+    <div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-white">Liquidación Diaria y Cierre de Caja</h2>
+        <p class="text-sm text-slate-400 mt-1">Realiza el arqueo final de caja al concluir un viaje. El sistema calculará penalizaciones y determinará el saldo neto transaccionalmente.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- FORMULARIO DE LIQUIDACIÓN -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-1 h-fit">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-brand-500"></i> Procesar Cierre
+            </h3>
+            
+            <form action="/liquidaciones" method="POST" class="space-y-5" id="liq-form">
+                
+                <!-- Seleccionar Viaje en Curso -->
+                <div>
+                    <label for="despacho_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Viaje Activo a Liquidar</label>
+                    <select name="despacho_id" id="despacho_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                        <option value="" disabled selected>Seleccione despacho...</option>
+                        <% despachos.forEach(d => { %>
+                            <option value="<%= d.id %>" data-multas="<%= d.penalizaciones_acumuladas %>">
+                                Viaje #<%= d.id %> [<%= d.placa %>] - <%= d.conductor %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Resumen de Penalizaciones del Viaje -->
+                <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/50 hidden" id="penalizaciones-resumen-box">
+                    <span class="text-xs font-semibold uppercase text-slate-400 block">Penalizaciones Acumuladas del Viaje</span>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span class="text-2xl font-bold text-red-400" id="monto-multas-texto">S/. 0.00</span>
+                        <span class="text-[10px] text-slate-400">(A deducir en caja)</span>
+                    </div>
+                </div>
+
+                <!-- Recaudación Bruta Entregada -->
+                <div>
+                    <label for="monto_bruto" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Recaudación Bruta (Soles)</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-3 text-slate-500 text-sm font-semibold">S/.</span>
+                        <input type="number" step="0.10" min="0" name="monto_bruto" id="monto_bruto" required placeholder="0.00" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl pl-12 pr-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1.5">Monto total cobrado por pasajes vendidos.</p>
+                </div>
+
+                <!-- Monto Neto Estimado (Dinámico en JS) -->
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 hidden" id="neto-estimado-box">
+                    <span class="text-xs font-semibold uppercase text-emerald-400 block">Monto Neto Estimado a Entregar</span>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span class="text-2xl font-bold text-emerald-400" id="monto-neto-texto">S/. 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Botón de Envío -->
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow-lg shadow-emerald-600/10 hover:shadow-emerald-600/20 hover:scale-[1.01] transition duration-150 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cash-register"></i> Liquidar y Cerrar Caja (CALL)
+                </button>
+
+            </form>
+        </div>
+
+        <!-- TABLA DE HISTORIAL DE LIQUIDACIONES -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-2 flex flex-col min-h-[400px]">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-amber-500"></i> Historial Reciente de Liquidaciones
+            </h3>
+            
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">Arqueo</th>
+                            <th class="py-3 px-4">Combi (Placa)</th>
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4 text-right">Recaudación Bruta</th>
+                            <th class="py-3 px-4 text-right">Descuentos</th>
+                            <th class="py-3 px-4 text-right font-semibold">Neto Recibido</th>
+                            <th class="py-3 px-4">Fecha/Hora</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% if (liquidaciones.length === 0) { %>
+                            <tr>
+                                <td colspan="7" class="py-12 text-center text-slate-500">
+                                    <i class="fa-solid fa-receipt text-4xl mb-3 block text-slate-600"></i>
+                                    No hay liquidaciones registradas en el sistema.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% liquidaciones.forEach(liq => { %>
+                                <tr class="hover:bg-slate-800/20">
+                                    <td class="py-3.5 px-4 font-semibold text-white">#<%= liq.id %></td>
+                                    <td class="py-3.5 px-4 font-mono font-bold text-white"><%= liq.placa %></td>
+                                    <td class="py-3.5 px-4"><%= liq.conductor %></td>
+                                    <td class="py-3.5 px-4 text-right text-slate-400 font-mono"><%= formatMoney(liq.monto_bruto) %></td>
+                                    <td class="py-3.5 px-4 text-right text-red-400 font-mono font-bold">
+                                        <% if (liq.monto_penalizaciones > 0) { %>
+                                            -<%= formatMoney(liq.monto_penalizaciones) %>
+                                        <% } else { %>
+                                            S/. 0.00
+                                        <% } %>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right font-mono font-extrabold text-emerald-400 bg-emerald-500/[0.02]"><%= formatMoney(liq.monto_neto) %></td>
+                                    <td class="py-3.5 px-4 text-slate-400"><%= formatDateTime(liq.fecha_hora) %></td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const despachoSelect = document.getElementById('despacho_id');
+        const brutoInput = document.getElementById('monto_bruto');
+        const multasBox = document.getElementById('penalizaciones-resumen-box');
+        const multasTexto = document.getElementById('monto-multas-texto');
+        const netoBox = document.getElementById('neto-estimado-box');
+        const netoTexto = document.getElementById('monto-neto-texto');
+
+        let multasActuales = 0;
+
+        // Formateador de moneda en JS
+        const formatter = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+
+        function actualizarCalculos() {
+            const bruto = parseFloat(brutoInput.value) || 0;
+            const neto = bruto - multasActuales;
+            
+            if (brutoInput.value) {
+                netoBox.classList.remove('hidden');
+                netoTexto.textContent = formatter.format(neto);
+            } else {
+                netoBox.classList.add('hidden');
+            }
+        }
+
+        despachoSelect.addEventListener('change', () => {
+            const selectedOption = despachoSelect.options[despachoSelect.selectedIndex];
+            if (selectedOption.value) {
+                multasActuales = parseFloat(selectedOption.getAttribute('data-multas')) || 0;
+                
+                multasBox.classList.remove('hidden');
+                multasTexto.textContent = formatter.format(multasActuales);
+                actualizarCalculos();
+            } else {
+                multasBox.classList.add('hidden');
+                netoBox.classList.add('hidden');
+                multasActuales = 0;
+            }
+        });
+
+        brutoInput.addEventListener('input', actualizarCalculos);
+    });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,352 @@
+<%- include('partials/header') %>
+
+<!-- Script de Mermaid.js para renderizar los diagramas en vivo en el navegador -->
+<script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ 
+        startOnLoad: true,
+        theme: 'dark',
+        securityLevel: 'loose'
+    });
+</script>
+
+<style>
+    /* Estilos específicos de impresión para generar el PDF académico */
+    @media print {
+        html, body {
+            background: white !important;
+            color: black !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+        aside, header, button, .no-print {
+            display: none !important;
+        }
+        main {
+            width: 100% !important;
+            height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+            display: block !important;
+        }
+        main > div.overflow-y-auto {
+            height: auto !important;
+            overflow: visible !important;
+            padding: 0 !important;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        .glass-card {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: black !important;
+            padding: 0 !important;
+        }
+        h1, h2, h3, p, span, td, th {
+            color: black !important;
+        }
+        table {
+            border: 1px solid #ddd !important;
+        }
+        tr {
+            border-bottom: 1px solid #ddd !important;
+        }
+    }
+</style>
+
+<div class="space-y-8 max-w-5xl mx-auto">
+    <!-- Botón de descarga PDF -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4 no-print">
+        <div>
+            <h2 class="text-3xl font-extrabold tracking-tight text-white">Documentación Técnica del Proyecto</h2>
+            <p class="text-sm text-slate-400 mt-1">Estructura del negocio, reglas de control y diagramas UML requeridos.</p>
+        </div>
+        <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-bold px-6 py-3 rounded-xl shadow-lg shadow-amber-500/10 transition duration-150 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-file-pdf text-lg"></i> Exportar a PDF / Imprimir
+        </button>
+    </div>
+
+    <!-- RETO N° 1 -->
+    <section class="glass-card rounded-2xl p-8 space-y-6">
+        <div class="border-b border-slate-800 pb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Reto N° 1</span>
+            <h3 class="text-2xl font-extrabold text-white mt-1">Especificación de Negocio y Reglas de Control</h3>
+        </div>
+
+        <div class="space-y-4 text-sm text-slate-300">
+            <h4 class="text-lg font-bold text-white">1. Lógica del Negocio (Flujo de Procesos)</h4>
+            <p>El sistema "SIT-Misti Rutas" centraliza la gestión del transporte en Arequipa mediante 3 fases clave:</p>
+            <ul class="list-disc pl-6 space-y-2">
+                <li><strong>Control de Salidas (Despacho):</strong> El despachador programa en qué ruta y horario sale cada combi con su conductor. La base de datos valida la operatividad de la combi y la disponibilidad del chofer de manera atómica para evitar solapamientos.</li>
+                <li><strong>Recaudación y Penalizaciones:</strong> Al pasar por los paraderos (Puntos de Control), se registra el tiempo real. El sistema calcula tardanzas y aplica penalizaciones automáticas (S/. 1.00 por minuto tras gracia de 2 min). También evalúa velocidad (correteo) multando con S/. 50.00 si se realiza el tramo en menos del 70% del tiempo estimado.</li>
+                <li><strong>Cierre de Caja (Liquidación):</strong> Al finalizar el día, se descuentan las penalizaciones de la recaudación bruta reportada por pasajes, obteniéndose el saldo neto a entregar a la administración.</li>
+            </ul>
+
+            <h4 class="text-lg font-bold text-white pt-4">2. Reglas de Negocio Estrictas</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-bold text-red-400 block uppercase">R1: Exclusividad Conductor (Restricción)</span>
+                    <p class="text-xs text-slate-400 mt-1">Un conductor no puede estar asignado a más de un despacho en estado 'En Curso' al mismo tiempo.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-bold text-red-400 block uppercase">R2: Exclusividad de Unidad (Restricción)</span>
+                    <p class="text-xs text-slate-400 mt-1">Una combi no puede estar en uso activo si ya tiene un despacho en curso.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-bold text-blue-400 block uppercase">R3: Requisitos Operativos (Validación)</span>
+                    <p class="text-xs text-slate-400 mt-1">Solo se pueden programar combis 'Operativas' y conductores en estado 'Activo'.</p>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-bold text-amber-500 block uppercase">R4: Penalización y Velocidad (Derivación)</span>
+                    <p class="text-xs text-slate-400 mt-1">Deducción de S/. 1.00 por minuto tarde. Multa de S/. 50.00 por exceso de velocidad entre paraderos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RETO N° 2 -->
+    <section class="glass-card rounded-2xl p-8 space-y-8 page-break">
+        <div class="border-b border-slate-800 pb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-500">Reto N° 2</span>
+            <h3 class="text-2xl font-extrabold text-white mt-1">Modelado Estructurado y Diagramas UML</h3>
+        </div>
+
+        <!-- 1. Diagrama de Clases -->
+        <div class="space-y-4">
+            <h4 class="text-lg font-bold text-white border-l-4 border-amber-500 pl-3">A. Diagrama de Clases / Modelo Relacional</h4>
+            <p class="text-xs text-slate-400">Describe las entidades, atributos y multiplicidad de la base de datos.</p>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex justify-center overflow-x-auto scrollbar-thin">
+                <div class="mermaid">
+                    classDiagram
+                        direction TB
+                        class Conductor {
+                            +int id
+                            +string nombres
+                            +string apellidos
+                            +string dni
+                            +string licencia
+                            +string estado
+                        }
+                        class Combi {
+                            +int id
+                            +string placa
+                            +string modelo
+                            +string estado
+                        }
+                        class Ruta {
+                            +int id
+                            +string nombre
+                            +double tarifaBase
+                        }
+                        class PuntoControl {
+                            +int id
+                            +string nombre
+                            +int orden
+                            +int tiempoEstimadoMinutos
+                        }
+                        class Despacho {
+                            +int id
+                            +date fecha
+                            +time horaSalidaProgramada
+                            +string estado
+                        }
+                        class RegistroPaso {
+                            +int id
+                            +time horaPaso
+                            +int retrasoMinutos
+                            +double penalizacionMonto
+                        }
+                        class Penalizacion {
+                            +int id
+                            +double monto
+                            +string motivo
+                            +string estado
+                        }
+                        class Liquidacion {
+                            +int id
+                            +double montoBruto
+                            +double montoPenalizaciones
+                            +double montoNeto
+                            +string estado
+                        }
+
+                        Conductor "1" --* "0..*" Despacho : maneja
+                        Combi "1" --* "0..*" Despacho : asignada
+                        Ruta "1" --* "0..*" Despacho : recorrida
+                        Ruta "1" --* "1..*" PuntoControl : contiene
+                        Despacho "1" --* "0..*" RegistroPaso : registra
+                        PuntoControl "1" --* "0..*" RegistroPaso : evaluado
+                        RegistroPaso "0..1" --* "0..*" Penalizacion : genera
+                        Conductor "1" --* "0..*" Penalizacion : sancionado
+                        Despacho "1" --* "0..1" Liquidacion : liquida
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Casos de Uso -->
+        <div class="space-y-4 page-break">
+            <h4 class="text-lg font-bold text-white border-l-4 border-amber-500 pl-3">B. Diagrama de Casos de Uso</h4>
+            <p class="text-xs text-slate-400">Describe el comportamiento del sistema según los roles administrativos y de conducción.</p>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex justify-center overflow-x-auto scrollbar-thin">
+                <div class="mermaid">
+                    flowchart LR
+                        Admin(["Despachador / Administrador"])
+                        Conductor(["Conductor"])
+
+                        subgraph Sistema ["Sistema de Gestión SIT - Misti Rutas"]
+                            UC1(["Programar Despacho"])
+                            UC2(["Registrar Paso por Punto Control"])
+                            UC3(["Consultar Multas de Conductor"])
+                            UC4(["Procesar Cierre de Caja"])
+                            UC5(["Ver Reporte de Rentabilidad"])
+                            UC6(["Ver Récord de Faltas"])
+                        end
+
+                        Admin --> UC1
+                        Admin --> UC2
+                        Admin --> UC3
+                        Admin --> UC4
+                        Admin --> UC5
+                        Admin --> UC6
+                        Conductor --> UC3
+
+                        style Admin fill:#f59e0b,stroke:#d97706,color:#000
+                        style Conductor fill:#3b82f6,stroke:#2563eb,color:#fff
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Secuencia -->
+        <div class="space-y-4 page-break">
+            <h4 class="text-lg font-bold text-white border-l-4 border-amber-500 pl-3">C. Diagrama de Secuencia de Paso de Control</h4>
+            <p class="text-xs text-slate-400">Visualiza la interacción entre el Frontend, Express Backend y las funciones en PL/pgSQL.</p>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex justify-center overflow-x-auto scrollbar-thin">
+                <div class="mermaid">
+                    sequenceDiagram
+                        autonumber
+                        actor Despachador as Despachador/Sensor
+                        participant Vista as Interfaz Web (EJS)
+                        participant Servidor as Express Backend
+                        participant DB as PostgreSQL (PL/pgSQL)
+
+                        Despachador->>Vista: Ingresa Paso (Despacho, Punto, Hora)
+                        Vista->>Servidor: POST /api/pasos { despachoId, puntoId, horaPaso }
+                        Servidor->>DB: SELECT * FROM fn_registrar_paso_punto(...)
+                        activate DB
+                        Note over DB: Calcula tiempos, retrasos y velocidad
+                        Note over DB: Registra pasos e inserta multas si aplica
+                        DB-->>Servidor: Retorna { registro_id, retraso_min, penalizacion, velocidad, msg }
+                        deactivate DB
+                        Servidor-->>Vista: Respuesta JSON éxito
+                        Vista-->>Despachador: Renderiza éxito en pantalla
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. ERD -->
+        <div class="space-y-4 page-break">
+            <h4 class="text-lg font-bold text-white border-l-4 border-amber-500 pl-3">D. Diagrama Entidad-Relación (Base de Datos)</h4>
+            <p class="text-xs text-slate-400">Representa las llaves primarias, foráneas y relaciones en Postgres.</p>
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex justify-center overflow-x-auto scrollbar-thin">
+                <div class="mermaid">
+                    erDiagram
+                        conductores ||--o{ despachos : "tiene asignados"
+                        combis ||--o{ despachos : "utilizada en"
+                        rutas ||--o{ despachos : "asignada a"
+                        rutas ||--|{ puntos_control : "compuesta por"
+                        despachos ||--o{ registro_pasos : "registra pasos"
+                        puntos_control ||--o{ registro_pasos : "evaluado en"
+                        despachos ||--o| liquidaciones : "liquida caja"
+                        conductores ||--o{ penalizaciones : "sancionado con"
+                        despachos ||--o{ penalizaciones : "acumula multas en"
+                        registro_pasos ||--o{ penalizaciones : "genera multa"
+
+                        conductores {
+                            int id PK
+                            varchar nombres
+                            varchar apellidos
+                            char dni
+                            varchar licencia
+                            varchar estado
+                        }
+                        combis {
+                            int id PK
+                            char placa
+                            varchar modelo
+                            int capacidad
+                            varchar estado
+                        }
+                        rutas {
+                            int id PK
+                            varchar nombre
+                            varchar origen
+                            varchar destino
+                            numeric tarifa_base
+                        }
+                        puntos_control {
+                            int id PK
+                            int ruta_id FK
+                            varchar nombre
+                            int orden
+                            int tiempo_estimado_min
+                        }
+                        despachos {
+                            int id PK
+                            int combi_id FK
+                            int conductor_id FK
+                            int ruta_id FK
+                            date fecha
+                            time hora_salida_prog
+                            varchar estado
+                        }
+                        registro_pasos {
+                            int id PK
+                            int despacho_id FK
+                            int punto_control_id FK
+                            time hora_paso
+                            int retraso_minutos
+                            numeric penalizacion_monto
+                        }
+                        penalizaciones {
+                            int id PK
+                            int conductor_id FK
+                            int despacho_id FK
+                            numeric monto
+                            varchar motivo
+                            varchar estado
+                        }
+                        liquidaciones {
+                            int id PK
+                            int despacho_id FK
+                            numeric monto_bruto
+                            numeric monto_penalizaciones
+                            numeric monto_neto
+                            varchar estado
+                        }
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Diccionario de Datos y Relaciones Clave -->
+        <div class="space-y-4 pt-6 border-t border-slate-800 page-break">
+            <h4 class="text-lg font-bold text-white border-l-4 border-amber-500 pl-3">E. Diccionario de Datos y Relaciones Clave</h4>
+            <p class="text-xs text-slate-400">Explicación técnica de las relaciones que gobiernan el sistema del SIT:</p>
+            <div class="space-y-3 text-sm text-slate-300">
+                <ul class="list-disc pl-6 space-y-2">
+                    <li><strong>Conductores &harr; Despachos (1:N):</strong> Un conductor puede tener múltiples despachos históricos, pero el sistema restringe (mediante el procedimiento <code>sp_registrar_despacho</code>) que tenga más de un despacho "En Curso" de manera simultánea.</li>
+                    <li><strong>Combis &harr; Despachos (1:N):</strong> Una combi se puede asignar a múltiples despachos en el tiempo, pero la regla de negocio valida de manera atómica que una combi no esté en uso activo ("En Curso") en más de un viaje a la vez.</li>
+                    <li><strong>Rutas &harr; Despachos (1:N):</strong> Una ruta del SIT-Misti Rutas acoge múltiples despachos de combis programados.</li>
+                    <li><strong>Rutas &harr; Puntos de Control (1:N):</strong> Una ruta está compuesta secuencialmente por múltiples paraderos clave (puntos de control). El orden (<code>orden</code>) de paso por estos puntos es crítico para determinar tardanzas.</li>
+                    <li><strong>Despachos &harr; Registro de Pasos (1:N):</strong> A medida que la combi transita, el despachador registra el paso físico del vehículo por los paraderos secuenciales mediante la función <code>fn_registrar_paso_punto</code>.</li>
+                    <li><strong>Registro de Pasos &harr; Penalizaciones (0..1:N):</strong> El paso por un paradero evalúa de forma automática el retraso del tiempo estimado acumulado (S/. 1.00 por minuto tras gracia de 2 min) y el exceso de velocidad por "correteo" (multa fija de S/. 50.00 si el tiempo transcurrido es menor al 70% del estimado).</li>
+                    <li><strong>Despachos &harr; Liquidaciones (1:0..1):</strong> Al final del día, cada viaje "En Curso" se cierra mediante el procedimiento <code>sp_procesar_liquidacion</code>. Este proceso consolida los ingresos brutos, resta las penalizaciones y genera la recaudación neta final.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<%- include('partials/footer') %>

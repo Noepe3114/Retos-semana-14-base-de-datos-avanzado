@@ -1,0 +1,196 @@
+<%- include('partials/header') %>
+
+<div class="space-y-8">
+    <!-- Título y Descripción -->
+    <div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-white">Panel de Control Operativo</h2>
+        <p class="text-sm text-slate-400 mt-1">Monitoreo en tiempo real del Sistema Integrado de Transportes (SIT) - Empresa Concesionaria Misti Rutas.</p>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS (KPIs) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 1. Combis en Curso -->
+        <div class="glass-card rounded-2xl p-6 glow-hover transition duration-200">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Viajes en Tránsito</span>
+                <span class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                    <i class="fa-solid fa-truck-ramp-box"></i>
+                </span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-4">
+                <span class="text-4xl font-extrabold text-white"><%= stats.activeCombis %></span>
+                <span class="text-xs text-slate-500">unidades activas</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Monitoreo de frecuencia activo.</p>
+        </div>
+
+        <!-- 2. Despachos Totales Hoy -->
+        <div class="glass-card rounded-2xl p-6 glow-hover transition duration-200">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Total Despachos Hoy</span>
+                <span class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-4">
+                <span class="text-4xl font-extrabold text-white"><%= stats.totalTripsToday %></span>
+                <span class="text-xs text-slate-500">viajes hoy</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Salidas registradas programadas.</p>
+        </div>
+
+        <!-- 3. Penalizaciones Hoy -->
+        <div class="glass-card rounded-2xl p-6 glow-hover transition duration-200">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Penalizaciones Hoy</span>
+                <span class="p-2 rounded-lg bg-red-500/10 text-red-400">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-4">
+                <span class="text-4xl font-extrabold text-red-400"><%= formatMoney(stats.totalPenaltiesToday) %></span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Retrasos y exceso de velocidad.</p>
+        </div>
+
+        <!-- 4. Recaudación Neta Hoy -->
+        <div class="glass-card rounded-2xl p-6 glow-hover transition duration-200">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold tracking-wider text-slate-400 uppercase">Recaudación Neta Hoy</span>
+                <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </span>
+            </div>
+            <div class="flex items-baseline gap-2 mt-4">
+                <span class="text-4xl font-extrabold text-emerald-400"><%= formatMoney(stats.totalCollectedToday) %></span>
+            </div>
+            <p class="text-xs text-slate-400 mt-2">Cajas liquidadas el día de hoy.</p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE ACCIONES RÁPIDAS -->
+    <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-lg font-bold text-white mb-4">Módulo de Accesos y Operaciones Rápidas</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="/despachos" class="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 transition text-center group">
+                <i class="fa-solid fa-calendar-plus text-2xl text-blue-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="font-semibold text-sm text-slate-200">Programar Salida</span>
+                <span class="text-xs text-slate-400 mt-1">Registrar nuevo despacho</span>
+            </a>
+            <a href="/pasos" class="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 transition text-center group">
+                <i class="fa-solid fa-stopwatch text-2xl text-amber-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="font-semibold text-sm text-slate-200">Registrar Paso</span>
+                <span class="text-xs text-slate-400 mt-1">Marcar punto de control</span>
+            </a>
+            <a href="/liquidaciones" class="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 transition text-center group">
+                <i class="fa-solid fa-vault text-2xl text-emerald-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="font-semibold text-sm text-slate-200">Cierre de Caja</span>
+                <span class="text-xs text-slate-400 mt-1">Liquidar recaudación</span>
+            </a>
+            <a href="/reportes" class="flex flex-col items-center justify-center p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/50 hover:border-slate-600 transition text-center group">
+                <i class="fa-solid fa-file-invoice-dollar text-2xl text-purple-400 mb-2 group-hover:scale-110 transition-transform"></i>
+                <span class="font-semibold text-sm text-slate-200">Ver Reportes</span>
+                <span class="text-xs text-slate-400 mt-1">Rentabilidad y Faltas</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- TABLAS DE DETALLES RECIENTES -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Tabla 1: Despachos Recientes -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col h-[400px]">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Despachos Recientes</h3>
+                <a href="/despachos" class="text-xs text-brand-500 hover:text-brand-600 font-semibold">Ver todos</a>
+            </div>
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">Viaje</th>
+                            <th class="py-3 px-4">Placa</th>
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Salida Prog.</th>
+                            <th class="py-3 px-4 text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% if (recentTrips.length === 0) { %>
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-slate-500">No hay despachos registrados.</td>
+                            </tr>
+                        <% } else { %>
+                            <% recentTrips.forEach(trip => { %>
+                                <tr class="hover:bg-slate-800/20">
+                                    <td class="py-3 px-4 font-semibold text-white">#<%= trip.id %></td>
+                                    <td class="py-3 px-4 font-mono"><%= trip.placa %></td>
+                                    <td class="py-3 px-4 max-w-[150px] truncate"><%= trip.conductor %></td>
+                                    <td class="py-3 px-4"><%= trip.hora_salida_programada %></td>
+                                    <td class="py-3 px-4 text-center">
+                                        <% if (trip.estado === 'En Curso') { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">En Curso</span>
+                                        <% } else if (trip.estado === 'Finalizado') { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Finalizado</span>
+                                        <% } else { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/10 text-slate-400 border border-slate-500/20"><%= trip.estado %></span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabla 2: Penalizaciones Recientes -->
+        <div class="glass-card rounded-2xl p-6 flex flex-col h-[400px]">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Penalizaciones Recientes</h3>
+                <a href="/reportes" class="text-xs text-brand-500 hover:text-brand-600 font-semibold">Ver reportes</a>
+            </div>
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Motivo</th>
+                            <th class="py-3 px-4">Fecha</th>
+                            <th class="py-3 px-4 text-right font-mono">Monto</th>
+                            <th class="py-3 px-4 text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% if (recentPenalties.length === 0) { %>
+                            <tr>
+                                <td colspan="5" class="py-6 text-center text-slate-500">No hay infracciones registradas.</td>
+                            </tr>
+                        <% } else { %>
+                            <% recentPenalties.forEach(pen => { %>
+                                <tr class="hover:bg-slate-800/20">
+                                    <td class="py-3 px-4 font-semibold text-white max-w-[120px] truncate"><%= pen.conductor %></td>
+                                    <td class="py-3 px-4 max-w-[150px] truncate"><%= pen.motivo %></td>
+                                    <td class="py-3 px-4"><%= formatDateTime(pen.fecha).split(',')[0] %></td>
+                                    <td class="py-3 px-4 text-right font-bold text-red-400 font-mono"><%= formatMoney(pen.monto) %></td>
+                                    <td class="py-3 px-4 text-center">
+                                        <% if (pen.estado === 'Pendiente') { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">Pendiente</span>
+                                        <% } else if (pen.estado === 'Pagado') { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Descontado</span>
+                                        <% } else { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/10 text-slate-400 border border-slate-500/20">Anulado</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<%- include('partials/footer') %>

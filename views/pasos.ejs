@@ -1,0 +1,167 @@
+<%- include('partials/header') %>
+
+<div class="space-y-8">
+    <!-- Cabecera -->
+    <div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-white">Registro en Puntos de Control (Frecuencias)</h2>
+        <p class="text-sm text-slate-400 mt-1">Registra el paso físico de una combi por los paraderos autorizados. El sistema evaluará retrasos y excesos de velocidad (correteo).</p>
+    </div>
+
+    <!-- Si hay alerta de advertencia de velocidad en el query string -->
+    <% if (typeof success !== 'undefined' && success && success.includes('ALERTA')) { %>
+        <div class="p-4 rounded-xl border border-yellow-500/20 bg-yellow-950/40 text-yellow-200 flex items-start gap-3 shadow-lg shadow-yellow-950/20 mb-6">
+            <i class="fa-solid fa-gauge-high text-yellow-500 text-lg mt-0.5 animate-bounce"></i>
+            <div>
+                <span class="font-semibold block text-sm">Alerta de Seguridad Vial</span>
+                <p class="text-xs mt-0.5 text-yellow-300">Se ha detectado exceso de velocidad en un tramo (tiempo transcurrido menor al 70% del programado). Se aplicó una multa automática de S/. 50.00.</p>
+            </div>
+        </div>
+    <% } %>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- FORMULARIO DE REGISTRO -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-1 h-fit">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-stopwatch text-brand-500"></i> Registrar Paso
+            </h3>
+            
+            <form action="/pasos" method="POST" class="space-y-5">
+                
+                <!-- Seleccionar Despacho (Unidad en Ruta) -->
+                <div>
+                    <label for="despacho_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Unidad Activa (Placa - Conductor)</label>
+                    <select name="despacho_id" id="despacho_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                        <option value="" disabled selected>Seleccione unidad en tránsito...</option>
+                        <% despachos.forEach(d => { %>
+                            <option value="<%= d.id %>">Viaje #<%= d.id %> [<%= d.placa %>] - <%= d.conductor %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Seleccionar Punto de Control (Se cargará por AJAX) -->
+                <div>
+                    <label for="punto_control_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Punto de Control (Paradero)</label>
+                    <select name="punto_control_id" id="punto_control_id" required disabled class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <option value="" disabled selected>Primero seleccione una unidad...</option>
+                    </select>
+                    <p class="text-[10px] text-slate-500 mt-1.5">Solo se muestran los paraderos pendientes por registrar del viaje.</p>
+                </div>
+
+                <!-- Hora del Paso -->
+                <div>
+                    <label for="hora_paso" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Hora de Paso Registrada</label>
+                    <input type="time" name="hora_paso" id="hora_paso" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                </div>
+
+                <!-- Botón de Registro -->
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-600/10 hover:shadow-brand-600/20 hover:scale-[1.01] transition duration-150 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-check"></i> Registrar y Validar (FUNCTION)
+                </button>
+
+            </form>
+        </div>
+
+        <!-- TABLA DE LOGS RECIENTES -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-2 flex flex-col min-h-[400px]">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-list text-amber-500"></i> Últimos Puntos de Control Registrados
+            </h3>
+            
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">Placa</th>
+                            <th class="py-3 px-4">Punto de Control</th>
+                            <th class="py-3 px-4 text-center">Hora Paso</th>
+                            <th class="py-3 px-4 text-center">Retraso</th>
+                            <th class="py-3 px-4 text-right">Penalización</th>
+                            <th class="py-3 px-4">Viaje</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% if (recentPasos.length === 0) { %>
+                            <tr>
+                                <td colspan="6" class="py-12 text-center text-slate-500">
+                                    <i class="fa-solid fa-route text-4xl mb-3 block text-slate-600"></i>
+                                    No se han registrado pasos por puntos de control recientemente.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% recentPasos.forEach(rp => { %>
+                                <tr class="hover:bg-slate-800/20">
+                                    <td class="py-3.5 px-4 font-mono font-bold text-white"><%= rp.placa %></td>
+                                    <td class="py-3.5 px-4"><%= rp.punto_control %></td>
+                                    <td class="py-3.5 px-4 text-center font-semibold"><%= rp.hora_paso %></td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <% if (rp.retraso_minutos > 0) { %>
+                                            <span class="px-2 py-0.5 rounded bg-red-500/10 text-red-400 font-bold border border-red-500/20"><%= rp.retraso_minutos %> min</span>
+                                        <% } else { %>
+                                            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">A tiempo</span>
+                                        <% } %>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right font-mono font-bold text-red-400">
+                                        <% if (rp.penalizacion_monto > 0) { %>
+                                            <%= formatMoney(rp.penalizacion_monto) %>
+                                        <% } else { %>
+                                            S/. 0.00
+                                        <% } %>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-slate-400">Viaje #<%= rp.despacho_id %></td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const despachoSelect = document.getElementById('despacho_id');
+        const puntoSelect = document.getElementById('punto_control_id');
+        const horaInput = document.getElementById('hora_paso');
+
+        // Poner la hora actual por defecto en el input
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        horaInput.value = `${hours}:${minutes}`;
+
+        // Carga dinámica de puntos de control por AJAX
+        despachoSelect.addEventListener('change', async () => {
+            const despachoId = despachoSelect.value;
+            if (!despachoId) return;
+
+            puntoSelect.disabled = true;
+            puntoSelect.innerHTML = '<option value="" disabled selected>Cargando paraderos...</option>';
+
+            try {
+                const response = await fetch(`/api/despachos/${despachoId}/puntos`);
+                if (!response.ok) throw new Error('Error al obtener paraderos');
+                
+                const puntos = await response.json();
+                
+                puntoSelect.innerHTML = '<option value="" disabled selected>Seleccione paradero...</option>';
+                
+                if (puntos.length === 0) {
+                    puntoSelect.innerHTML = '<option value="" disabled selected>Todos los paraderos completados</option>';
+                } else {
+                    puntos.forEach(p => {
+                        puntoSelect.innerHTML += `<option value="${p.id}">${p.orden}. ${p.nombre} (Estimado: +${p.tiempo_estimado_minutos}m)</option>`;
+                    });
+                    puntoSelect.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                puntoSelect.innerHTML = '<option value="" disabled selected>Error al cargar paraderos</option>';
+            }
+        });
+    });
+</script>
+
+<%- include('partials/footer') %>

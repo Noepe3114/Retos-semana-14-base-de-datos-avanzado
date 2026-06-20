@@ -1,0 +1,137 @@
+<%- include('partials/header') %>
+
+<div class="space-y-8">
+    <!-- Cabecera -->
+    <div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-white">Despacho de Salidas (Programación)</h2>
+        <p class="text-sm text-slate-400 mt-1">Registra la salida física de una combi o programa su viaje y ruta en el sistema.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- FORMULARIO DE REGISTRO -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-1 h-fit">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-square-plus text-brand-500"></i> Nuevo Despacho
+            </h3>
+            
+            <form action="/despachos" method="POST" class="space-y-5">
+                
+                <!-- Seleccionar Combi -->
+                <div>
+                    <label for="combi_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Unidad (Combi Placa)</label>
+                    <select name="combi_id" id="combi_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                        <option value="" disabled selected>Seleccione combi...</option>
+                        <% combis.forEach(combi => { %>
+                            <option value="<%= combi.id %>"><%= combi.placa %> - <%= combi.modelo %> (Cap: <%= combi.capacidad %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Seleccionar Conductor -->
+                <div>
+                    <label for="conductor_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Conductor Asignado</label>
+                    <select name="conductor_id" id="conductor_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                        <option value="" disabled selected>Seleccione conductor...</option>
+                        <% conductores.forEach(cond => { %>
+                            <option value="<%= cond.id %>"><%= cond.apellidos %>, <%= cond.nombres %> (Lic: <%= cond.licencia %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Seleccionar Ruta -->
+                <div>
+                    <label for="ruta_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Ruta de Transporte</label>
+                    <select name="ruta_id" id="ruta_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                        <option value="" disabled selected>Seleccione ruta...</option>
+                        <% rutas.forEach(ruta => { %>
+                            <option value="<%= ruta.id %>"><%= ruta.nombre %> (Tarifa: S/. <%= ruta.tarifa_base %>)</option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Hora Programada -->
+                <div>
+                    <label for="hora_programada" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Hora Salida Programada</label>
+                    <input type="time" name="hora_programada" id="hora_programada" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition duration-150">
+                </div>
+
+                <!-- Botón de Registro -->
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold py-3 rounded-xl shadow-lg shadow-brand-600/10 hover:shadow-brand-600/20 hover:scale-[1.01] transition duration-150 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Despachar Unidad (CALL)
+                </button>
+
+            </form>
+        </div>
+
+        <!-- TABLA DE DESPACHOS ACTIVO -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-2 flex flex-col min-h-[400px]">
+            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-amber-500"></i> Unidades en Ruta / Programadas
+            </h3>
+            
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">ID</th>
+                            <th class="py-3 px-4">Combi (Placa)</th>
+                            <th class="py-3 px-4">Conductor</th>
+                            <th class="py-3 px-4">Ruta</th>
+                            <th class="py-3 px-4">Prog.</th>
+                            <th class="py-3 px-4">Salida Real</th>
+                            <th class="py-3 px-4 text-center">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% if (despachos.length === 0) { %>
+                            <tr>
+                                <td colspan="7" class="py-12 text-center text-slate-500">
+                                    <i class="fa-solid fa-ghost text-4xl mb-3 block text-slate-600"></i>
+                                    No hay unidades en ruta en este momento.
+                                </td>
+                            </tr>
+                        <% } else { %>
+                            <% despachos.forEach(d => { %>
+                                <tr class="hover:bg-slate-800/20">
+                                    <td class="py-3.5 px-4 font-semibold text-white">#<%= d.id %></td>
+                                    <td class="py-3.5 px-4">
+                                        <div class="font-mono font-bold text-white"><%= d.placa %></div>
+                                        <div class="text-[10px] text-slate-400"><%= d.modelo %></div>
+                                    </td>
+                                    <td class="py-3.5 px-4"><%= d.conductor %></td>
+                                    <td class="py-3.5 px-4 max-w-[150px] truncate"><%= d.ruta %></td>
+                                    <td class="py-3.5 px-4 font-semibold"><%= d.hora_salida_programada %></td>
+                                    <td class="py-3.5 px-4 text-slate-400"><%= d.hora_salida_real || '--:--:--' %></td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <% if (d.estado === 'En Curso') { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">En Curso</span>
+                                        <% } else { %>
+                                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">Programado</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Inicializar la hora del formulario con la hora actual
+    document.addEventListener('DOMContentLoaded', () => {
+        const timeInput = document.getElementById('hora_programada');
+        if (timeInput) {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            timeInput.value = `${hours}:${minutes}`;
+        }
+    });
+</script>
+
+<%- include('partials/footer') %>

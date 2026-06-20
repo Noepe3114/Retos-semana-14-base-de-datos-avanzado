@@ -1,0 +1,149 @@
+<%- include('partials/header') %>
+
+<div class="space-y-8">
+    <!-- Cabecera -->
+    <div>
+        <h2 class="text-3xl font-extrabold tracking-tight text-white">Reportes Gerenciales y Estadísticas</h2>
+        <p class="text-sm text-slate-400 mt-1">Análisis de la ruta más rentable y el récord de faltas de conductores. Invocando stored functions en PostgreSQL.</p>
+    </div>
+
+    <!-- FILA SUPERIOR: CALCULADORA DE MULTAS Y RESULTADOS -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- CALCULADORA DE MULTA ACUMULADA DE CONDUCTOR -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-1 h-fit">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-calculator text-brand-500"></i> Calculadora de Multas
+            </h3>
+            <p class="text-xs text-slate-400 mb-6">Calcula la multa acumulada de un conductor específico para un periodo de fechas determinado (invocando fn_calcular_multa_conductor).</p>
+            
+            <form action="/reportes" method="GET" class="space-y-4">
+                
+                <!-- Conductor -->
+                <div>
+                    <label for="conductor_id" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Conductor</label>
+                    <select name="conductor_id" id="conductor_id" required class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition">
+                        <option value="" disabled selected>Seleccione conductor...</option>
+                        <% conductores.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= (calculoMulta && calculoMulta.conductor && calculoMulta.conductor.includes(c.nombres) ? 'selected' : '') %>><%= c.apellidos %>, <%= c.nombres %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Fecha Inicio y Fin -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="fecha_inicio" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Fecha Inicio</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" required value="<%= (calculoMulta ? calculoMulta.inicio : '') %>" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition">
+                    </div>
+                    <div>
+                        <label for="fecha_fin" class="block text-xs font-semibold uppercase text-slate-400 mb-2">Fecha Fin</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" required value="<%= (calculoMulta ? calculoMulta.fin : '') %>" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition">
+                    </div>
+                </div>
+
+                <!-- Botón Ejecutar -->
+                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white font-bold py-3 rounded-xl transition duration-150 text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i> Consultar Multas (SELECT)
+                </button>
+            </form>
+
+            <!-- RESULTADO DE LA CALCULADORA -->
+            <% if (calculoMulta) { %>
+                <div class="mt-6 p-4 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                    <span class="text-xs font-semibold text-slate-400 block uppercase">Multas Acumuladas</span>
+                    <span class="text-xs text-brand-500 font-bold block mt-1"><%= calculoMulta.conductor %></span>
+                    <div class="flex items-baseline gap-2 mt-2">
+                        <span class="text-3xl font-extrabold text-red-400 font-mono"><%= formatMoney(calculoMulta.total) %></span>
+                    </div>
+                    <div class="text-[10px] text-slate-400 mt-2">
+                        Periodo: <%= calculoMulta.inicio %> al <%= calculoMulta.fin %>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- REPORTE DE RENTABILIDAD POR RUTA -->
+        <div class="glass-card rounded-2xl p-6 lg:col-span-2 flex flex-col min-h-[300px]">
+            <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-sack-dollar text-emerald-500"></i> Rentabilidad por Ruta
+            </h3>
+            <p class="text-xs text-slate-400 mb-6">Listado ordenado de las rutas del SIT más rentables basadas en el volumen de pasajes y deducciones de multas (fn_reporte_rentabilidad_rutas).</p>
+            
+            <div class="flex-1 overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                            <th class="py-3 px-4">Ruta</th>
+                            <th class="py-3 px-4 text-center">N° Viajes</th>
+                            <th class="py-3 px-4 text-right">Recaudado Bruto</th>
+                            <th class="py-3 px-4 text-right">Penalizaciones</th>
+                            <th class="py-3 px-4 text-right font-semibold">Ingreso Neto</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                        <% rentabilidad.forEach(r => { %>
+                            <tr class="hover:bg-slate-800/20">
+                                <td class="py-3.5 px-4 font-semibold text-white"><%= r.ruta_nombre %></td>
+                                <td class="py-3.5 px-4 text-center font-bold"><%= r.total_viajes %></td>
+                                <td class="py-3.5 px-4 text-right text-slate-400 font-mono"><%= formatMoney(r.total_recaudado_bruto) %></td>
+                                <td class="py-3.5 px-4 text-right text-red-400 font-mono">-<%= formatMoney(r.total_penalizaciones) %></td>
+                                <td class="py-3.5 px-4 text-right font-mono font-extrabold text-emerald-400 bg-emerald-500/[0.01]"><%= formatMoney(r.total_recaudado_neto) %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REPORTE DE FALTAS DE CONDUCTORES -->
+    <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-id-card-clip text-amber-500"></i> Récord de Faltas y Multas de Conductores
+        </h3>
+        <p class="text-xs text-slate-400 mb-6">Monitoreo de disciplina vial que muestra qué conductores acumulan mayor cantidad de infracciones por retraso o velocidad (fn_reporte_faltas_conductores).</p>
+        
+        <div class="overflow-x-auto scrollbar-thin">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-800 text-xs font-semibold uppercase text-slate-400">
+                        <th class="py-3 px-4">Conductor</th>
+                        <th class="py-3 px-4">DNI</th>
+                        <th class="py-3 px-4">Licencia</th>
+                        <th class="py-3 px-4 text-center">Faltas Cometidas</th>
+                        <th class="py-3 px-4 text-right font-semibold">Total Sanciones (S/.)</th>
+                        <th class="py-3 px-4">Historial Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50 text-xs text-slate-300">
+                    <% faltas.forEach(f => { %>
+                        <tr class="hover:bg-slate-800/20">
+                            <td class="py-3.5 px-4 font-semibold text-white"><%= f.conductor_nombre %></td>
+                            <td class="py-3.5 px-4 font-mono text-slate-400"><%= f.dni %></td>
+                            <td class="py-3.5 px-4 font-mono"><%= f.licencia %></td>
+                            <td class="py-3.5 px-4 text-center">
+                                <% if (f.total_faltas > 0) { %>
+                                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20"><%= f.total_faltas %> faltas</span>
+                                <% } else { %>
+                                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Limpio</span>
+                                <% } %>
+                            </td>
+                            <td class="py-3.5 px-4 text-right font-mono font-extrabold text-red-400"><%= formatMoney(f.total_penalizado) %></td>
+                            <td class="py-3.5 px-4">
+                                <% if (f.total_faltas > 3) { %>
+                                    <span class="text-xs text-red-400 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1 text-red-500"></i> Riesgo Alto (Revisión)</span>
+                                <% } else { %>
+                                    <span class="text-xs text-slate-400"><i class="fa-solid fa-circle-check mr-1 text-emerald-500"></i> Perfil Aceptable</span>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

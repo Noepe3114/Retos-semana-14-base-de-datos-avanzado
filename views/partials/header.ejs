@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIT - Misti Rutas Arequipa</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f7ff',
+                            100: '#ebf0ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                            active: '#f59e0b', // Color ámbar SIT Arequipa
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para efectos de vidrio y transiciones */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .glow-hover:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="h-full font-sans flex flex-col md:flex-row overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black">
+
+    <!-- SIDEBAR (Navegación Izquierda) -->
+    <aside class="w-full md:w-64 bg-slate-900/90 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col h-auto md:h-full z-20">
+        <!-- Logo y Título -->
+        <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+            <div class="h-10 w-10 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-bus"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-base tracking-tight text-white">SIT MISTI RUTAS</h1>
+                <span class="text-xs text-amber-500 font-semibold tracking-widest uppercase">Arequipa - Perú</span>
+            </div>
+        </div>
+
+        <!-- Menú de Navegación -->
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto scrollbar-thin">
+            <a href="/" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <i class="fa-solid fa-chart-pie w-5 text-center text-lg"></i>
+                <span class="font-medium text-sm">Dashboard General</span>
+            </a>
+            <a href="/despachos" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <i class="fa-solid fa-calendar-check w-5 text-center text-lg"></i>
+                <span class="font-medium text-sm">Control Salidas (Despacho)</span>
+            </a>
+            <a href="/pasos" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <i class="fa-solid fa-route w-5 text-center text-lg"></i>
+                <span class="font-medium text-sm">Puntos de Control</span>
+            </a>
+            <a href="/liquidaciones" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <i class="fa-solid fa-cash-register w-5 text-center text-lg"></i>
+                <span class="font-medium text-sm">Liquidación / Cierre</span>
+            </a>
+            <a href="/reportes" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50">
+                <i class="fa-solid fa-chart-line w-5 text-center text-lg"></i>
+                <span class="font-medium text-sm">Reportes Gerenciales</span>
+            </a>
+            <a href="/docs" class="flex items-center gap-3 px-4 py-3 rounded-xl transition duration-150 text-slate-400 hover:text-white hover:bg-slate-800/50 border-t border-slate-800/50 pt-4 mt-4">
+                <i class="fa-solid fa-file-pdf w-5 text-center text-lg text-amber-500"></i>
+                <span class="font-medium text-sm text-amber-500">UML & Especificación</span>
+            </a>
+        </nav>
+
+        <!-- Footer del Sidebar -->
+        <div class="p-4 border-t border-slate-800 text-xs text-slate-500">
+            <p>Concesionaria Misti Rutas S.A.</p>
+            <p class="mt-1">PL/pgSQL Integrado v1.0</p>
+        </div>
+    </aside>
+
+    <!-- CONTENEDOR PRINCIPAL (Sección Derecha) -->
+    <main class="flex-1 flex flex-col overflow-hidden h-full">
+        <!-- Header Superior -->
+        <header class="h-16 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md flex items-center justify-between px-8 z-10">
+            <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+                <span class="text-xs text-slate-400 font-medium">Servidor Online - Conectado a Postgres</span>
+            </div>
+            
+            <div class="flex items-center gap-4 text-sm">
+                <span class="text-slate-400">Hora local SIT: <span id="clock" class="font-semibold text-white">--:--:--</span></span>
+            </div>
+        </header>
+
+        <!-- Area de Contenido Scrolleable -->
+        <div class="flex-1 overflow-y-auto p-8 scrollbar-thin">
+            
+            <!-- Alertas Globales de éxito/error -->
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="mb-6 p-4 rounded-xl border border-red-500/20 bg-red-950/40 text-red-200 flex items-start gap-3 shadow-lg shadow-red-950/20">
+                    <i class="fa-solid fa-circle-exclamation text-red-500 mt-1"></i>
+                    <div>
+                        <span class="font-semibold block text-sm">Error de Validación de Transacción</span>
+                        <p class="text-xs mt-0.5 text-red-300"><%= error %></p>
+                    </div>
+                </div>
+            <% } %>
+
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="mb-6 p-4 rounded-xl border border-emerald-500/20 bg-emerald-950/40 text-emerald-200 flex items-start gap-3 shadow-lg shadow-emerald-950/20">
+                    <i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i>
+                    <div>
+                        <span class="font-semibold block text-sm">Operación Procesada con Éxito</span>
+                        <p class="text-xs mt-0.5 text-emerald-300"><%= success %></p>
+                    </div>
+                </div>
+            <% } %>
